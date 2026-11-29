@@ -68,15 +68,34 @@ Route::middleware('auth')->group(function () {
     Route::get('/export/{what}', [ExportController::class, 'export'])->name('export');
 });
 
-// رابط مؤقت لتشغيل TestDataSeeder على Wasmer (يُحذف بعد الاستخدام)
+// رابط مؤقت لإعادة بناء الجداول وتشغيل البيانات التجريبية على Wasmer (يُحذف بعد الاستخدام)
 Route::get('/run-test-seeder-secret', function () {
     try {
-        Artisan::call('db:seed', [
-            '--class' => 'TestDataSeeder',
+        Artisan::call('optimize:clear');
+
+        Artisan::call('migrate:fresh', [
+            '--seed' => true,
             '--force' => true,
         ]);
+        $output = "1. Migrate & Base Seed:\n" . Artisan::output();
 
-        return 'تم تشغيل السّيدر بنجاح:<br><pre>' . Artisan::output() . '</pre>';
+        if (class_exists(\Database\Seeders\DemoDataSeeder::class)) {
+            Artisan::call('db:seed', [
+                '--class' => 'DemoDataSeeder',
+                '--force' => true,
+            ]);
+            $output .= "\n2. DemoDataSeeder:\n" . Artisan::output();
+        }
+
+        if (class_exists(\Database\Seeders\TestDataSeeder::class)) {
+            Artisan::call('db:seed', [
+                '--class' => 'TestDataSeeder',
+                '--force' => true,
+            ]);
+            $output .= "\n3. TestDataSeeder:\n" . Artisan::output();
+        }
+
+        return 'تم التنفيذ بنجاح:<br><pre>' . $output . '</pre>';
     } catch (\Throwable $e) {
         return 'حدث خطأ:<br><pre>' . $e->getMessage() . '</pre>';
     }
