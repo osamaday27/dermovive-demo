@@ -2,46 +2,72 @@
 
 namespace App\Models;
 
-use App\Enums\PaymentStatus;
-use App\Support\Money;
-use App\Support\Dt;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends Model
 {
-    use SoftDeletes;
-
     protected $guarded = ['id'];
+
     protected $casts = [
-        'credit_override' => 'boolean',
-        'subtotal' => 'decimal:2', 'discount_pct' => 'decimal:2', 'discount_total' => 'decimal:2', 'taxable_amount' => 'decimal:2',
-        'vat_total' => 'decimal:2', 'grand_total' => 'decimal:2', 'paid_amount' => 'decimal:2',
+        'date' => 'date',
+        'posted_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+        'public_token_expires_at' => 'datetime',
     ];
 
-    public function customer(): BelongsTo { return $this->belongsTo(Customer::class)->withTrashed(); }
-    public function items(): HasMany { return $this->hasMany(InvoiceItem::class); }
-    public function payments(): HasMany { return $this->hasMany(InvoicePayment::class); }
-    public function allocations(): HasMany { return $this->hasMany(CollectionAllocation::class); }
-
-    public function getRemainingAttribute(): string
+    public function customer()
     {
-        return Money::round(Money::sub($this->grand_total, $this->paid_amount));
+        return $this->belongsTo(Customer::class)->withTrashed();
     }
 
-    public static function statusFor($grand, $paid): PaymentStatus
+    public function salesperson()
     {
-        if (Money::gte($paid, $grand)) { return PaymentStatus::Paid; }
-        return Money::gt($paid, '0') ? PaymentStatus::Partial : PaymentStatus::Unpaid;
+        return $this->belongsTo(User::class, 'salesperson_id');
     }
 
-    public function refreshStatus(): void
+    public function creator()
     {
-        $this->status = self::statusFor($this->grand_total, $this->paid_amount)->value;
+        return $this->belongsTo(User::class, 'created_by');
     }
 
-    protected function invoiceDate(): Attribute { return Dt::attr(); }
+    public function items()
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
+    public function allocations()
+    {
+        return $this->hasMany(ReceiptAllocation::class, 'allocatable_id')->where('allocatable_type', 'invoice');
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(SalesReturn::class);
+    }
+
+    /** Amount still owed on this invoice (never negative). */
+    public function balanceDue(): string
+    {
+        $due = \App\Support\Money::sub(\App\Support\Money::sub($this->grand_total, $this->returned_total), $this->paid_total);
+
+        return \App\Support\Money::cmp($due, 0) > 0 ? $due : '0.00';
+    }
+
+    public function isPosted(): bool
+    {
+        return $this->status === 'posted';
+    }
+
+    public function publicUrl(): ?string
+    {
+        $base = rtrim((string) config('dermovive.public_share_url'), '/');
+        if ($base === '' || ! $this->public_token) {
+            return null;
+        }
+        if ($this->public_token_expires_at && $this->public_token_expires_at->isPast()) {
+            return null;
+        }
+
+        return $base.'/i/'.$this->public_token;
+    }
 }

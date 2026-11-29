@@ -39,6 +39,11 @@ return [
             'serialize' => false,
         ],
 
+        'session' => [
+            'driver' => 'session',
+            'key' => env('SESSION_CACHE_KEY', '_cache'),
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_CACHE_CONNECTION'),
@@ -91,12 +96,13 @@ return [
             'driver' => 'octane',
         ],
 
+        // Redis first; if it is unreachable, transparently fall back to the file store
+        // so the offline app keeps working. Use CACHE_STORE=failover to enable.
         'failover' => [
             'driver' => 'failover',
-            'stores' => [
-                'database',
-                'array',
-            ],
+            'stores' => array_values(array_filter(array_map('trim', explode(',', (string) env('CACHE_FAILOVER_STORES', 'redis,file'))))),
+            // Seconds to skip Redis after it fails, before trying it again.
+            'retry_after' => (int) env('CACHE_FAILOVER_RETRY_AFTER', 30),
         ],
 
     ],
@@ -112,6 +118,6 @@ return [
     |
     */
 
-    'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
+    'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel'), '_').'_cache_'),
 
 ];

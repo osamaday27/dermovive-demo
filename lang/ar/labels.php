@@ -1,0 +1,167 @@
+<?php
+
+// Enum labels: __('labels.status.paid'), __('labels.permission.sales.create') ...
+return [
+    'status' => [
+        'draft' => 'مسودة',
+        'posted' => 'مرحّل',
+        'cancelled' => 'ملغى',
+        'paid' => 'مدفوعة',
+        'partial' => 'مدفوعة جزئيًا',
+        'unpaid' => 'غير مدفوعة',
+        'reversed' => 'معكوس',
+        'success' => 'ناجحة',
+        'failed' => 'فشل',
+        'deleted' => 'محذوفة (سياسة الاحتفاظ)',
+        'verified' => 'تم التحقق',
+        'returned_partial' => 'مرتجع جزئيًا',
+        'returned_full' => 'مرتجع بالكامل',
+        'none' => 'لا يوجد',
+    ],
+    'receipt_type' => [
+        'sale_payment' => 'إيصال دفع عميل',
+        'collection' => 'إيصال تحصيل من عميل',
+        'supplier_payment' => 'دفعة لمورد',
+    ],
+    'movement' => [
+        'opening' => 'مخزون افتتاحي',
+        'purchase_in' => 'شراء',
+        'sale_out' => 'بيع',
+        'sale_cancel' => 'إلغاء بيع',
+        'sales_return_in' => 'مرتجع عميل',
+        'damaged_write_off' => 'إعدام (تالف)',
+        'purchase_return_out' => 'مرتجع لمورد',
+        'adjustment_in' => 'تسوية +',
+        'adjustment_out' => 'تسوية −',
+    ],
+    'ledger' => [
+        'opening_balance' => 'رصيد افتتاحي',
+        'sales_invoice' => 'فاتورة مبيعات',
+        'sale_payment' => 'دفعة عميل',
+        'collection' => 'إيصال تحصيل',
+        'receipt_reversal' => 'عكس إيصال',
+        'invoice_cancel' => 'إلغاء فاتورة',
+        'sales_return' => 'مرتجع مبيعات',
+        'refund' => 'استرداد مدفوع',
+        'debit_adjustment' => 'تسوية مدينة',
+        'credit_adjustment' => 'تسوية دائنة',
+        'purchase_invoice' => 'فاتورة شراء',
+        'supplier_payment' => 'دفعة لمورد',
+        'payment_reversal' => 'عكس دفعة',
+        'purchase_return' => 'مرتجع مشتريات',
+        'supplier_refund' => 'استرداد من مورد',
+    ],
+    'treasury' => [
+        'sale_payment' => 'تحصيل بيع',
+        'collection' => 'تحصيل عميل',
+        'supplier_payment' => 'دفعة مورد',
+        'receipt_reversal' => 'عكس إيصال',
+        'payment_reversal' => 'عكس دفعة',
+        'expense' => 'مصروف',
+        'expense_reversal' => 'عكس مصروف',
+        'transfer_in' => 'تحويل وارد',
+        'transfer_out' => 'تحويل صادر',
+        'opening' => 'رصيد افتتاحي',
+        'cash_in' => 'إيداع نقدي',
+        'cash_out' => 'سحب نقدي',
+        'opening_reversal' => 'عكس رصيد افتتاحي',
+        'cash_in_reversal' => 'عكس إيداع',
+        'cash_out_reversal' => 'عكس سحب',
+        'customer_refund' => 'استرداد لعميل',
+        'supplier_refund' => 'استرداد من مورد',
+    ],
+    'permission' => [
+        'dashboard' => [
+            'view' => 'عرض لوحة التحكم',
+        ],
+        'customers' => [
+            'view' => 'عرض العملاء',
+            'manage' => 'إدارة العملاء',
+        ],
+        'suppliers' => [
+            'view' => 'عرض الموردين',
+            'manage' => 'إدارة الموردين',
+        ],
+        'products' => [
+            'view' => 'عرض المنتجات',
+            'manage' => 'إدارة المنتجات',
+        ],
+        'inventory' => [
+            'view' => 'عرض المخزون',
+            'adjust' => 'تسويات ومخزون افتتاحي',
+        ],
+        'sales' => [
+            'create' => 'البيع ورؤية فواتيره',
+            'view_all' => 'رؤية كل الفواتير',
+            'cancel' => 'إلغاء الفواتير',
+        ],
+        'discount' => [
+            'override' => 'تغيير الأسعار / خصم فوق الحد',
+        ],
+        'credit' => [
+            'override' => 'تجاوز حد ائتمان العميل',
+        ],
+        'receipts' => [
+            'view' => 'عرض الإيصالات',
+            'create' => 'تسجيل الإيصالات والمدفوعات',
+            'reverse' => 'عكس الإيصالات',
+        ],
+        'purchases' => [
+            'view' => 'عرض المشتريات',
+            'manage' => 'إنشاء وترحيل المشتريات',
+        ],
+        'returns' => [
+            'sales' => 'مرتجعات المبيعات',
+            'purchases' => 'مرتجعات المشتريات',
+        ],
+        'statements' => [
+            'customers' => 'كشوف العملاء',
+            'suppliers' => 'كشوف الموردين',
+        ],
+        'ledger' => [
+            'adjust' => 'إشعارات مدينة / دائنة',
+        ],
+        'expenses' => [
+            'view' => 'عرض المصروفات',
+            'manage' => 'إنشاء وترحيل المصروفات',
+            'reverse' => 'عكس المصروفات',
+        ],
+        'treasury' => [
+            'view' => 'عرض الخزينة',
+            'manage' => 'التحويلات والقيود اليدوية',
+        ],
+        'reports' => [
+            'sales' => 'تقارير المبيعات',
+            'inventory' => 'تقارير المخزون',
+            'financial' => 'التقارير المالية',
+        ],
+        'settings' => [
+            'manage' => 'الإعدادات',
+        ],
+        'users' => [
+            'manage' => 'المستخدمون والأدوار',
+        ],
+        'backups' => [
+            'manage' => 'النسخ الاحتياطي',
+        ],
+    ],
+    'sequence' => [
+        'sales_invoice' => 'فواتير المبيعات',
+        'purchase_invoice' => 'فواتير المشتريات',
+        'customer_receipt' => 'إيصالات العملاء',
+        'supplier_payment' => 'مدفوعات الموردين',
+        'expense' => 'المصروفات',
+        'sales_return' => 'مرتجعات المبيعات',
+        'purchase_return' => 'مرتجعات المشتريات',
+        'stock_adjustment' => 'تسويات المخزون',
+        'treasury_transfer' => 'تحويلات الخزينة',
+        'treasury_entry' => 'قيود الخزينة',
+        'ledger_adjustment' => 'إشعارات مدينة / دائنة',
+    ],
+    'backup' => [
+        'manual' => 'يدوي',
+        'scheduled' => 'مجدول',
+        'pre_restore' => 'أمان (قبل الاستعادة)',
+        'restore' => 'استعادة',
+    ],
+];

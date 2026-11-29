@@ -4,15 +4,19 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
-    public const LOCALES = ['ar', 'en', 'fr'];
-
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->session()->get('locale', config('app.locale'));
-        app()->setLocale(in_array($locale, self::LOCALES, true) ? $locale : 'en');
+        $locales = array_keys(config('dermovive.locales'));
+        $locale = $request->session()->get('locale')
+            ?? $request->user()?->locale
+            ?? config('app.locale', 'fr');
+
+        app()->setLocale(in_array($locale, $locales, true) ? $locale : 'fr');
+
         return $next($request);
     }
 }

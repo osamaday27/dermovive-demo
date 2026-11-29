@@ -1,0 +1,167 @@
+<?php
+
+// Enum labels: __('labels.status.paid'), __('labels.permission.sales.create') ...
+return [
+    'status' => [
+        'draft' => 'Brouillon',
+        'posted' => 'Validé',
+        'cancelled' => 'Annulé',
+        'paid' => 'Payée',
+        'partial' => 'Partiellement payée',
+        'unpaid' => 'Impayée',
+        'reversed' => 'Contrepassé',
+        'success' => 'Réussie',
+        'failed' => 'Échec',
+        'deleted' => 'Supprimée (rétention)',
+        'verified' => 'Vérifiée',
+        'returned_partial' => 'Retour partiel',
+        'returned_full' => 'Retour total',
+        'none' => 'Aucun',
+    ],
+    'receipt_type' => [
+        'sale_payment' => 'Reçu de paiement client',
+        'collection' => 'Reçu d\'encaissement client',
+        'supplier_payment' => 'Paiement fournisseur',
+    ],
+    'movement' => [
+        'opening' => 'Stock initial',
+        'purchase_in' => 'Achat',
+        'sale_out' => 'Vente',
+        'sale_cancel' => 'Vente annulée',
+        'sales_return_in' => 'Retour client',
+        'damaged_write_off' => 'Mise au rebut',
+        'purchase_return_out' => 'Retour fournisseur',
+        'adjustment_in' => 'Ajustement +',
+        'adjustment_out' => 'Ajustement −',
+    ],
+    'ledger' => [
+        'opening_balance' => 'Solde d\'ouverture',
+        'sales_invoice' => 'Facture de vente',
+        'sale_payment' => 'Paiement client',
+        'collection' => 'Reçu d\'encaissement',
+        'receipt_reversal' => 'Contrepassation de reçu',
+        'invoice_cancel' => 'Annulation de facture',
+        'sales_return' => 'Retour client',
+        'refund' => 'Remboursement',
+        'debit_adjustment' => 'Note de débit',
+        'credit_adjustment' => 'Note de crédit',
+        'purchase_invoice' => 'Facture d\'achat',
+        'supplier_payment' => 'Paiement fournisseur',
+        'payment_reversal' => 'Contrepassation de paiement',
+        'purchase_return' => 'Retour fournisseur',
+        'supplier_refund' => 'Remboursement fournisseur',
+    ],
+    'treasury' => [
+        'sale_payment' => 'Paiement vente',
+        'collection' => 'Encaissement client',
+        'supplier_payment' => 'Paiement fournisseur',
+        'receipt_reversal' => 'Contrepassation reçu',
+        'payment_reversal' => 'Contrepassation paiement',
+        'expense' => 'Dépense',
+        'expense_reversal' => 'Contrepassation dépense',
+        'transfer_in' => 'Virement reçu',
+        'transfer_out' => 'Virement émis',
+        'opening' => 'Solde d\'ouverture',
+        'cash_in' => 'Entrée de caisse',
+        'cash_out' => 'Sortie de caisse',
+        'opening_reversal' => 'Contrepassation ouverture',
+        'cash_in_reversal' => 'Contrepassation entrée',
+        'cash_out_reversal' => 'Contrepassation sortie',
+        'customer_refund' => 'Remboursement client',
+        'supplier_refund' => 'Remboursement fournisseur',
+    ],
+    'permission' => [
+        'dashboard' => [
+            'view' => 'Voir le tableau de bord',
+        ],
+        'customers' => [
+            'view' => 'Voir les clients',
+            'manage' => 'Gérer les clients',
+        ],
+        'suppliers' => [
+            'view' => 'Voir les fournisseurs',
+            'manage' => 'Gérer les fournisseurs',
+        ],
+        'products' => [
+            'view' => 'Voir les produits',
+            'manage' => 'Gérer les produits',
+        ],
+        'inventory' => [
+            'view' => 'Voir le stock',
+            'adjust' => 'Ajustements et stock initial',
+        ],
+        'sales' => [
+            'create' => 'Vendre (caisse) et voir ses factures',
+            'view_all' => 'Voir toutes les factures',
+            'cancel' => 'Annuler des factures',
+        ],
+        'discount' => [
+            'override' => 'Modifier prix / remises au-delà du plafond',
+        ],
+        'credit' => [
+            'override' => 'Dépasser le plafond de crédit',
+        ],
+        'receipts' => [
+            'view' => 'Voir les reçus',
+            'create' => 'Enregistrer reçus et paiements',
+            'reverse' => 'Contrepasser des reçus',
+        ],
+        'purchases' => [
+            'view' => 'Voir les achats',
+            'manage' => 'Créer et valider des achats',
+        ],
+        'returns' => [
+            'sales' => 'Retours clients',
+            'purchases' => 'Retours fournisseurs',
+        ],
+        'statements' => [
+            'customers' => 'Relevés clients',
+            'suppliers' => 'Relevés fournisseurs',
+        ],
+        'ledger' => [
+            'adjust' => 'Notes de débit / crédit',
+        ],
+        'expenses' => [
+            'view' => 'Voir les dépenses',
+            'manage' => 'Créer et valider des dépenses',
+            'reverse' => 'Contrepasser des dépenses',
+        ],
+        'treasury' => [
+            'view' => 'Voir la trésorerie',
+            'manage' => 'Virements et écritures de caisse',
+        ],
+        'reports' => [
+            'sales' => 'Rapports de ventes',
+            'inventory' => 'Rapports de stock',
+            'financial' => 'Rapports financiers',
+        ],
+        'settings' => [
+            'manage' => 'Paramètres',
+        ],
+        'users' => [
+            'manage' => 'Utilisateurs et rôles',
+        ],
+        'backups' => [
+            'manage' => 'Sauvegardes',
+        ],
+    ],
+    'sequence' => [
+        'sales_invoice' => 'Factures de vente',
+        'purchase_invoice' => 'Factures d\'achat',
+        'customer_receipt' => 'Reçus clients',
+        'supplier_payment' => 'Paiements fournisseurs',
+        'expense' => 'Dépenses',
+        'sales_return' => 'Retours clients',
+        'purchase_return' => 'Retours fournisseurs',
+        'stock_adjustment' => 'Ajustements de stock',
+        'treasury_transfer' => 'Virements de trésorerie',
+        'treasury_entry' => 'Écritures de caisse',
+        'ledger_adjustment' => 'Notes de débit / crédit',
+    ],
+    'backup' => [
+        'manual' => 'Manuelle',
+        'scheduled' => 'Planifiée',
+        'pre_restore' => 'Sécurité (avant restauration)',
+        'restore' => 'Restauration',
+    ],
+];

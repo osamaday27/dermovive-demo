@@ -2,115 +2,158 @@
 
 namespace App\Livewire\Customers;
 
-use App\Actions\Customers\SaveCustomerAction;
-use App\Enums\CustomerCategory;
-use App\Livewire\Concerns\HasFilters;
+use App\Livewire\Concerns\InteractsWithUi;
 use App\Models\Customer;
-use App\Services\Accounting\CustomerLedgerService;
+use App\Models\CustomerCategory;
+use App\Services\AuditService;
+use App\Services\PartyService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use HasFilters;
+    use InteractsWithUi, WithPagination;
 
-    #[Url] public string $search = '';
+    #[Url]
+    public string $search = '';
+
+    #[Url]
     public string $category = '';
-    public string $status = '';
-    protected array $resetOn = ['search', 'category', 'status'];
+
+    #[Url]
+    public string $status = 'active';
 
     public bool $showForm = false;
-    #[Locked] public ?int $editingId = null;
-    #[Locked] public ?int $detailId = null;
+
+    public ?int $editingId = null;
+
     public array $form = [];
 
-    private function blank(): array
+    public function mount(): void
     {
-        return ['name' => '', 'phone' => '', 'email' => '', 'address' => '', 'category' => 'pharmacy', 'tax_id' => '',
-            'credit_limit' => '0', 'opening_balance' => '0', 'payment_terms_days' => '30', 'notes' => ''];
+        $this->resetForm();
+    }
+
+    public function updating($name): void
+    {
+        if (in_array($name, ['search', 'category', 'status'], true)) {
+            $this->resetPage();
+        }
     }
 
     public function create(): void
     {
-        $this->resetValidation();
-        $this->editingId = null;
-        $this->form = $this->blank();
+        Gate::authorize('customers.manage');
+        $this->resetForm();
+        $this->form['code'] = $this->nextCode();
         $this->showForm = true;
     }
 
     public function edit(int $id): void
     {
+        Gate::authorize('customers.manage');
+        $c = Customer::query()->findOrFail($id);
         $this->resetValidation();
-        $c = Customer::findOrFail($id);
         $this->editingId = $c->id;
-        $this->form = [
-            'name' => $c->name, 'phone' => (string) $c->phone, 'email' => (string) $c->email, 'address' => (string) $c->address,
-            'category' => $c->category, 'tax_id' => (string) $c->tax_id, 'credit_limit' => (string) $c->credit_limit,
-            'opening_balance' => (string) $c->opening_balance, 'payment_terms_days' => (string) $c->payment_terms_days, 'notes' => (string) $c->notes,
-        ];
+        $this->form = $c->only(['code', 'name', 'name_ar', 'name_en', 'phone', 'phone2', 'email', 'address', 'city',
+            'customer_category_id', 'price_tier', 'tax_number', 'credit_limit', 'notes', 'is_active']);
+        $this->form['credit_limit'] = (string) (float) $c->credit_limit;
+        $this->form['opening_balance'] = (string) (float) app(PartyService::class)->openingOf('customer', $c->id);
         $this->showForm = true;
     }
 
-    public function save(SaveCustomerAction $action): void
+    public function save(PartyService $parties): void
     {
-        $rules = [
-            'form.name' => 'required|string|max:150',
-            'form.phone' => 'nullable|string|max:30',
-            'form.email' => 'nullable|email|max:150',
+        Gate::authorize('customers.manage');
+        $data = $this->validate([
+            'form.code' => ['required', 'string', 'max:30', Rule::unique('customers', 'code')->ignore($this->editingId)],
+            'form.name' => 'required|string|max:255',
+            'form.name_ar' => 'nullable|string|max:255',
+            'form.name_en' => 'nullable|string|max:255',
+            'form.phone' => 'nullable|string|max:40',
+            'form.phone2' => 'nullable|string|max:40',
+            'form.email' => 'nullable|email|max:255',
             'form.address' => 'nullable|string|max:255',
-            'form.category' => ['required', Rule::in(CustomerCategory::values())],
-            'form.tax_id' => 'nullable|string|max:30',
-            'form.credit_limit' => 'required|numeric|min:0|max:100000000',
-            'form.payment_terms_days' => 'required|integer|min:0|max:365',
-            'form.notes' => 'nullable|string|max:1000',
-        ];
-        if (! $this->editingId) { $rules['form.opening_balance'] = 'required|numeric|min:-100000000|max:100000000'; }
-        $this->validate($rules);
+            'form.city' => 'nullable|string|max:100',
+            'form.customer_category_id' => 'nullable|exists:customer_categories,id',
+            'form.price_tier' => 'required|in:selling,wholesale,retail',
+            'form.tax_number' => 'nullable|string|max:60',
+            'form.credit_limit' => 'nullable|numeric|min:0',
+            'form.opening_balance' => 'nullable|numeric',
+            'form.notes' => 'nullable|string|max:2000',
+            'form.is_active' => 'boolean',
+        ])['form'];
+        $opening = $data['opening_balance'] ?? 0;
+        unset($data['opening_balance']);
+        $data['credit_limit'] = $data['credit_limit'] ?: 0;
+        $data['customer_category_id'] = $data['customer_category_id'] ?: null;
 
-        $action->execute($this->form, $this->editingId);
-        $this->notify(t('cust.saved'));
-        $this->closeModal();
+        $this->attempt(function () use ($data, $opening, $parties) {
+            DB::transaction(function () use ($data, $opening, $parties) {
+                if ($this->editingId) {
+                    $customer = Customer::query()->findOrFail($this->editingId);
+                    $old = $customer->only(array_keys($data));
+                    $customer->update($data);
+                    AuditService::log('customer.updated', $customer, $old, $data);
+                } else {
+                    $customer = Customer::query()->create($data + ['created_by' => auth()->id()]);
+                    AuditService::log('customer.created', $customer, null, $data);
+                }
+                if ((string) (float) $opening !== (string) (float) $parties->openingOf('customer', $customer->id)) {
+                    $parties->setCustomerOpening($customer, $opening ?: 0, today()->toDateString());
+                }
+            });
+            $this->showForm = false;
+        }, __('Customer saved.'));
     }
 
-    public function toggleArchive(int $id): void
+    public function toggleActive(int $id): void
     {
-        $c = Customer::findOrFail($id);
-        $c->update(['status' => $c->status === 'active' ? 'archived' : 'active']);
-        $this->notify($c->status === 'archived' ? t('cust.archived_msg') : t('cust.restored_msg'));
+        Gate::authorize('customers.manage');
+        $c = Customer::query()->findOrFail($id);
+        $c->update(['is_active' => ! $c->is_active]);
+        AuditService::log($c->is_active ? 'customer.activated' : 'customer.deactivated', $c);
+        $this->notify(__('Status updated.'));
     }
 
-    public function show(int $id): void { $this->detailId = Customer::findOrFail($id)->id; }
-
-    public function closeModal(): void
+    private function resetForm(): void
     {
-        $this->showForm = false;
-        $this->detailId = null;
+        $this->resetValidation();
+        $this->editingId = null;
+        $this->form = ['code' => '', 'name' => '', 'name_ar' => '', 'name_en' => '', 'phone' => '', 'phone2' => '', 'email' => '',
+            'address' => '', 'city' => '', 'customer_category_id' => '', 'price_tier' => 'selling', 'tax_number' => '',
+            'credit_limit' => '0', 'opening_balance' => '0', 'notes' => '', 'is_active' => true];
+    }
+
+    private function nextCode(): string
+    {
+        $last = Customer::withTrashed()->where('code', 'like', 'C%')->orderByDesc('id')->value('code');
+        $n = $last && preg_match('/(\d+)$/', $last, $m) ? ((int) $m[1] + 1) : 1;
+
+        return 'C'.str_pad((string) $n, 4, '0', STR_PAD_LEFT);
     }
 
     public function render()
     {
-        $customers = Customer::withBalance()
-            ->when($this->search !== '', fn ($q) => $q->where(function ($w) {
-                $like = self::like($this->search);
-                $w->where('name', 'like', $like)->orWhere('code', 'like', $like)->orWhere('phone', 'like', $like);
-            }))
-            ->when($this->category !== '', fn ($q) => $q->where('category', $this->category))
-            ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
-            ->orderBy('name')->paginate(10);
+        $customers = Customer::query()->select('customers.*')->withBalance()->with('category')
+            ->when($this->search !== '', function ($q) {
+                $s = trim($this->search);
+                $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('name_ar', 'like', "%{$s}%")
+                    ->orWhere('code', 'like', "{$s}%")->orWhere('phone', 'like', "%{$s}%")->orWhere('tax_number', 'like', "{$s}%"));
+            })
+            ->when($this->category !== '', fn ($q) => $q->where('customer_category_id', $this->category))
+            ->when($this->status === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($this->status === 'inactive', fn ($q) => $q->where('is_active', false))
+            ->orderBy('name')
+            ->paginate(25);
 
-        $detail = null;
-        if ($this->detailId) {
-            $detail = Customer::withBalance()->findOrFail($this->detailId);
-            $detail->setRelation('invoices', $detail->invoices()->orderByDesc('invoice_date')->orderByDesc('id')->limit(8)->get());
-            $detail->setRelation('receipts', $detail->receipts()->with('account')->orderByDesc('receipt_date')->orderByDesc('id')->limit(8)->get());
-        }
-
-        $rec = app(CustomerLedgerService::class)->receivables();
         return view('livewire.customers.index', [
-            'customers' => $customers, 'detail' => $detail,
-            'stats' => ['total' => Customer::count(), 'active' => Customer::where('status', 'active')->count(), 'receivables' => $rec['total'], 'debtors' => $rec['count']],
-        ])->title(t('nav.customers'));
+            'customers' => $customers,
+            'categories' => CustomerCategory::query()->active()->ordered()->get(),
+        ])->title(__('Customers'));
     }
 }

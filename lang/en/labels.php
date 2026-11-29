@@ -1,0 +1,167 @@
+<?php
+
+// Enum labels: __('labels.status.paid'), __('labels.permission.sales.create') ...
+return [
+    'status' => [
+        'draft' => 'Draft',
+        'posted' => 'Posted',
+        'cancelled' => 'Cancelled',
+        'paid' => 'Paid',
+        'partial' => 'Partially paid',
+        'unpaid' => 'Unpaid',
+        'reversed' => 'Reversed',
+        'success' => 'Success',
+        'failed' => 'Failed',
+        'deleted' => 'Deleted (retention)',
+        'verified' => 'Verified',
+        'returned_partial' => 'Returned partially',
+        'returned_full' => 'Returned fully',
+        'none' => 'None',
+    ],
+    'receipt_type' => [
+        'sale_payment' => 'Customer payment receipt',
+        'collection' => 'Customer collection receipt',
+        'supplier_payment' => 'Supplier payment',
+    ],
+    'movement' => [
+        'opening' => 'Opening stock',
+        'purchase_in' => 'Purchase',
+        'sale_out' => 'Sale',
+        'sale_cancel' => 'Sale cancelled',
+        'sales_return_in' => 'Customer return',
+        'damaged_write_off' => 'Write-off (damaged)',
+        'purchase_return_out' => 'Return to supplier',
+        'adjustment_in' => 'Adjustment +',
+        'adjustment_out' => 'Adjustment −',
+    ],
+    'ledger' => [
+        'opening_balance' => 'Opening balance',
+        'sales_invoice' => 'Sales invoice',
+        'sale_payment' => 'Customer payment',
+        'collection' => 'Collection receipt',
+        'receipt_reversal' => 'Receipt reversal',
+        'invoice_cancel' => 'Invoice cancellation',
+        'sales_return' => 'Sales return',
+        'refund' => 'Refund paid',
+        'debit_adjustment' => 'Debit adjustment',
+        'credit_adjustment' => 'Credit adjustment',
+        'purchase_invoice' => 'Purchase invoice',
+        'supplier_payment' => 'Supplier payment',
+        'payment_reversal' => 'Payment reversal',
+        'purchase_return' => 'Purchase return',
+        'supplier_refund' => 'Supplier refund',
+    ],
+    'treasury' => [
+        'sale_payment' => 'Sale payment',
+        'collection' => 'Customer collection',
+        'supplier_payment' => 'Supplier payment',
+        'receipt_reversal' => 'Receipt reversal',
+        'payment_reversal' => 'Payment reversal',
+        'expense' => 'Expense',
+        'expense_reversal' => 'Expense reversal',
+        'transfer_in' => 'Transfer in',
+        'transfer_out' => 'Transfer out',
+        'opening' => 'Opening balance',
+        'cash_in' => 'Cash in',
+        'cash_out' => 'Cash out',
+        'opening_reversal' => 'Opening reversal',
+        'cash_in_reversal' => 'Cash in reversal',
+        'cash_out_reversal' => 'Cash out reversal',
+        'customer_refund' => 'Customer refund',
+        'supplier_refund' => 'Supplier refund',
+    ],
+    'permission' => [
+        'dashboard' => [
+            'view' => 'View dashboard',
+        ],
+        'customers' => [
+            'view' => 'View customers',
+            'manage' => 'Manage customers',
+        ],
+        'suppliers' => [
+            'view' => 'View suppliers',
+            'manage' => 'Manage suppliers',
+        ],
+        'products' => [
+            'view' => 'View products',
+            'manage' => 'Manage products',
+        ],
+        'inventory' => [
+            'view' => 'View inventory',
+            'adjust' => 'Stock adjustments and opening stock',
+        ],
+        'sales' => [
+            'create' => 'Sell (POS) and see own invoices',
+            'view_all' => 'See all invoices',
+            'cancel' => 'Cancel invoices',
+        ],
+        'discount' => [
+            'override' => 'Change prices / discounts above limit',
+        ],
+        'credit' => [
+            'override' => 'Exceed customer credit limit',
+        ],
+        'receipts' => [
+            'view' => 'View receipts',
+            'create' => 'Record receipts and payments',
+            'reverse' => 'Reverse receipts',
+        ],
+        'purchases' => [
+            'view' => 'View purchases',
+            'manage' => 'Create and post purchases',
+        ],
+        'returns' => [
+            'sales' => 'Sales returns',
+            'purchases' => 'Purchase returns',
+        ],
+        'statements' => [
+            'customers' => 'Customer statements',
+            'suppliers' => 'Supplier statements',
+        ],
+        'ledger' => [
+            'adjust' => 'Debit / credit notes',
+        ],
+        'expenses' => [
+            'view' => 'View expenses',
+            'manage' => 'Create and post expenses',
+            'reverse' => 'Reverse expenses',
+        ],
+        'treasury' => [
+            'view' => 'View treasury',
+            'manage' => 'Transfers and manual cash entries',
+        ],
+        'reports' => [
+            'sales' => 'Sales reports',
+            'inventory' => 'Inventory reports',
+            'financial' => 'Financial reports',
+        ],
+        'settings' => [
+            'manage' => 'Settings',
+        ],
+        'users' => [
+            'manage' => 'Users and roles',
+        ],
+        'backups' => [
+            'manage' => 'Backups',
+        ],
+    ],
+    'sequence' => [
+        'sales_invoice' => 'Sales invoices',
+        'purchase_invoice' => 'Purchase invoices',
+        'customer_receipt' => 'Customer receipts',
+        'supplier_payment' => 'Supplier payments',
+        'expense' => 'Expenses',
+        'sales_return' => 'Sales returns',
+        'purchase_return' => 'Purchase returns',
+        'stock_adjustment' => 'Stock adjustments',
+        'treasury_transfer' => 'Treasury transfers',
+        'treasury_entry' => 'Cash entries',
+        'ledger_adjustment' => 'Debit / credit notes',
+    ],
+    'backup' => [
+        'manual' => 'Manual',
+        'scheduled' => 'Scheduled',
+        'pre_restore' => 'Safety (before restore)',
+        'restore' => 'Restore',
+    ],
+];

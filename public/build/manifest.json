@@ -1,15 +1,131 @@
 {
+  "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff": {
+    "file": "assets/inter-latin-400-normal-CyCys3Eg.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2": {
+    "file": "assets/inter-latin-400-normal-C38fXH4l.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff": {
+    "file": "assets/inter-latin-500-normal-BL9OpVg8.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2": {
+    "file": "assets/inter-latin-500-normal-Cerq10X2.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff": {
+    "file": "assets/inter-latin-600-normal-CiBQ2DWP.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2": {
+    "file": "assets/inter-latin-600-normal-LgqL8muc.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff": {
+    "file": "assets/readex-pro-arabic-400-normal-CRluTl2A.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff2": {
+    "file": "assets/readex-pro-arabic-400-normal-BzB5iZVu.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-500-normal.woff": {
+    "file": "assets/readex-pro-arabic-500-normal-DZnHuMwu.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-500-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-500-normal.woff2": {
+    "file": "assets/readex-pro-arabic-500-normal-Bmdbfz0h.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-500-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff": {
+    "file": "assets/readex-pro-arabic-600-normal-9mhVJBMn.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff2": {
+    "file": "assets/readex-pro-arabic-600-normal-BHxn1TEo.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff": {
+    "file": "assets/readex-pro-latin-400-normal-SP_jEUAw.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff2": {
+    "file": "assets/readex-pro-latin-400-normal-BZtYQVaG.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-500-normal.woff": {
+    "file": "assets/readex-pro-latin-500-normal-CQ-MGytt.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-500-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-500-normal.woff2": {
+    "file": "assets/readex-pro-latin-500-normal-fMl4bkAY.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff": {
+    "file": "assets/readex-pro-latin-600-normal-CeYg1m9V.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff2": {
+    "file": "assets/readex-pro-latin-600-normal-C3IhmgOg.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-400-normal.woff": {
+    "file": "assets/readex-pro-latin-ext-400-normal-DzeKRH4q.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-400-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-400-normal.woff2": {
+    "file": "assets/readex-pro-latin-ext-400-normal-CDeDBhe3.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-500-normal.woff": {
+    "file": "assets/readex-pro-latin-ext-500-normal-vT4Zcawv.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-500-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-500-normal.woff2": {
+    "file": "assets/readex-pro-latin-ext-500-normal-WcGKYLel.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-500-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-600-normal.woff": {
+    "file": "assets/readex-pro-latin-ext-600-normal-DRKkFP2q.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-600-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-600-normal.woff2": {
+    "file": "assets/readex-pro-latin-ext-600-normal-DvstIQFU.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-latin-ext-600-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-400-normal.woff": {
+    "file": "assets/readex-pro-vietnamese-400-normal-DRTbt2AX.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-400-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-400-normal.woff2": {
+    "file": "assets/readex-pro-vietnamese-400-normal-DAQS1QRE.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-400-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-500-normal.woff": {
+    "file": "assets/readex-pro-vietnamese-500-normal-BcJVvAU6.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-500-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-500-normal.woff2": {
+    "file": "assets/readex-pro-vietnamese-500-normal-Bo8-wSxK.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-500-normal.woff2"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-600-normal.woff": {
+    "file": "assets/readex-pro-vietnamese-600-normal-BT-w1HBH.woff",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-600-normal.woff"
+  },
+  "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-600-normal.woff2": {
+    "file": "assets/readex-pro-vietnamese-600-normal-CvqEbH36.woff2",
+    "src": "node_modules/@fontsource/readex-pro/files/readex-pro-vietnamese-600-normal.woff2"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-2GnU1JhM.css",
+    "file": "assets/app-C2SIhBhi.css",
     "src": "resources/css/app.css",
-    "isEntry": true,
-    "name": "app",
-    "names": [
-      "app.css"
-    ]
+    "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-l0sNRNKZ.js",
+    "file": "assets/app-UtaRpz3n.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

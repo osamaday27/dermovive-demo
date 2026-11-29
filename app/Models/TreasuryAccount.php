@@ -2,13 +2,21 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedName;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TreasuryAccount extends Model
 {
-    protected $guarded = ['id'];
-    protected $casts = ['opening_balance' => 'decimal:2', 'is_active' => 'boolean'];
+    use HasLocalizedName;
 
-    public function transactions(): HasMany { return $this->hasMany(TreasuryTransaction::class, 'account_id'); }
+    protected $guarded = ['id'];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function transactions()
+    {
+        return $this->hasMany(TreasuryTransaction::class);
+    }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Exceptions;
 
-use Exception;
+use RuntimeException;
 
-/** A rule violation whose (already translated) message is safe to show to the user. */
-class BusinessException extends Exception
+/** A rule violation that should be shown to the user (insufficient stock, credit limit, ...). */
+class BusinessException extends RuntimeException
 {
 }

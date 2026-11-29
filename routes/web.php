@@ -1,44 +1,68 @@
 <?php
 
-use App\Http\Middleware\SetLocale;
-use App\Livewire\AccountStatements;
-use App\Livewire\Auth\Login;
-use App\Livewire\Collections;
-use App\Livewire\Customers;
-use App\Livewire\Dashboard;
-use App\Livewire\Inventory;
-use App\Livewire\Invoices;
-use App\Livewire\POS;
-use App\Livewire\Reports;
-use App\Livewire\Treasury;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\AppController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\PublicInvoiceController;
+use App\Livewire;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/lang/{locale}', function (string $locale) {
-    abort_unless(in_array($locale, SetLocale::LOCALES, true), 404);
-    session(['locale' => $locale]);
-    return redirect()->back(fallback: route('dashboard')); // keeps the current page & its query string
-})->name('lang');
+Route::get('/login', Livewire\Auth\Login::class)->middleware('guest')->name('login');
+Route::post('/logout', [AppController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/locale/{locale}', [AppController::class, 'locale'])->name('locale');
 
-Route::get('/login', Login::class)->middleware('guest')->name('login');
-
-Route::post('/logout', function (Request $request) {
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-    return redirect()->route('login');
-})->middleware('auth')->name('logout');
+// Public invoice links (only meaningful when the app is reachable from the internet).
+Route::get('/i/{token}', [PublicInvoiceController::class, 'show'])->middleware('throttle:30,1')->name('public.invoice');
+Route::get('/i/{token}/pdf', [PublicInvoiceController::class, 'pdf'])->middleware('throttle:30,1')->name('public.invoice.pdf');
 
 Route::middleware('auth')->group(function () {
-    Route::redirect('/', '/dashboard');
-    Route::get('/dashboard', Dashboard\Index::class)->name('dashboard');
-    Route::get('/customers', Customers\Index::class)->name('customers');
-    Route::get('/inventory', Inventory\Index::class)->name('inventory');
-    Route::get('/pos', POS\Workspace::class)->name('pos');
-    Route::get('/invoices', Invoices\Index::class)->name('invoices');
-    Route::get('/statements', AccountStatements\Index::class)->name('statements');
-    Route::get('/collections', Collections\Index::class)->name('collections');
-    Route::get('/treasury', Treasury\Index::class)->name('treasury');
-    Route::get('/reports', Reports\Index::class)->name('reports');
+    Route::get('/', Livewire\Dashboard::class)->name('dashboard');
+
+    Route::get('/customers', Livewire\Customers\Index::class)->middleware('can:customers.view')->name('customers.index');
+    Route::get('/customers/{customer}', Livewire\Customers\Show::class)->middleware('can:customers.view')->name('customers.show');
+    Route::get('/suppliers', Livewire\Suppliers\Index::class)->middleware('can:suppliers.view')->name('suppliers.index');
+    Route::get('/suppliers/{supplier}', Livewire\Suppliers\Show::class)->middleware('can:suppliers.view')->name('suppliers.show');
+    Route::get('/products', Livewire\Products\Index::class)->middleware('can:products.view')->name('products.index');
+
+    Route::get('/inventory', Livewire\Inventory\Index::class)->middleware('can:inventory.view')->name('inventory.index');
+    Route::get('/inventory/stock', Livewire\Inventory\Stock::class)->middleware('can:inventory.view')->name('inventory.stock');
+    Route::get('/inventory/movements', Livewire\Inventory\Movements::class)->middleware('can:inventory.view')->name('inventory.movements');
+    Route::get('/inventory/adjust/{kind?}', Livewire\Inventory\Adjust::class)->middleware('can:inventory.adjust')->name('inventory.adjust');
+    Route::get('/inventory/adjustments', Livewire\Inventory\Adjustments::class)->middleware('can:inventory.view')->name('inventory.adjustments');
+
+    Route::get('/pos', Livewire\Sales\Pos::class)->middleware('can:sales.create')->name('pos');
+    Route::get('/pos/{invoice}', Livewire\Sales\Pos::class)->middleware('can:sales.create')->name('pos.edit');
+    Route::get('/invoices', Livewire\Sales\Invoices::class)->name('invoices.index');
+    Route::get('/invoices/{invoice}', Livewire\Sales\InvoiceShow::class)->name('invoices.show');
+
+    Route::get('/receipts', Livewire\Receipts\Index::class)->middleware('can:receipts.view')->name('receipts.index');
+    Route::get('/receipts/create/{type?}', Livewire\Receipts\Create::class)->middleware('can:receipts.create')->name('receipts.create');
+
+    Route::get('/purchases', Livewire\Purchases\Index::class)->middleware('can:purchases.view')->name('purchases.index');
+    Route::get('/purchases/create', Livewire\Purchases\Form::class)->middleware('can:purchases.manage')->name('purchases.create');
+    Route::get('/purchases/{purchase}/edit', Livewire\Purchases\Form::class)->middleware('can:purchases.manage')->name('purchases.edit');
+    Route::get('/purchases/{purchase}', Livewire\Purchases\Show::class)->middleware('can:purchases.view')->name('purchases.show');
+
+    Route::get('/returns/sales', Livewire\Returns\SalesReturns::class)->middleware('can:returns.sales')->name('returns.sales');
+    Route::get('/returns/sales/create', Livewire\Returns\SalesReturnForm::class)->middleware('can:returns.sales')->name('returns.sales.create');
+    Route::get('/returns/purchases', Livewire\Returns\PurchaseReturns::class)->middleware('can:returns.purchases')->name('returns.purchases');
+    Route::get('/returns/purchases/create', Livewire\Returns\PurchaseReturnForm::class)->middleware('can:returns.purchases')->name('returns.purchases.create');
+
+    Route::get('/statements/{type}', Livewire\Statements\Statement::class)->whereIn('type', ['customers', 'suppliers'])->name('statements');
+
+    Route::get('/expenses', Livewire\Expenses\Index::class)->middleware('can:expenses.view')->name('expenses.index');
+    Route::get('/treasury', Livewire\Treasury\Index::class)->middleware('can:treasury.view')->name('treasury.index');
+    Route::get('/reports', Livewire\Reports\Index::class)->name('reports.index');
+
+    Route::get('/users', Livewire\Users\Index::class)->middleware('can:users.manage')->name('users.index');
+    Route::get('/roles', Livewire\Users\Roles::class)->middleware('can:users.manage')->name('roles.index');
+    Route::get('/settings', Livewire\Settings\Index::class)->middleware('can:settings.manage')->name('settings.index');
+    Route::get('/settings/lists/{list?}', Livewire\Settings\Lookups::class)->middleware('can:settings.manage')->name('settings.lookups');
+    Route::get('/audit', Livewire\Settings\AuditLog::class)->middleware('can:settings.manage')->name('audit.index');
+    Route::get('/backups', Livewire\Backups\Index::class)->middleware('can:backups.manage')->name('backups.index');
+    Route::get('/backups/{log}/download', [AppController::class, 'downloadBackup'])->name('backups.download');
+    Route::get('/attachments/{attachment}', [AppController::class, 'attachment'])->name('attachments.download');
+
+    Route::get('/documents/{type}/{id}', [DocumentController::class, 'show'])->whereNumber('id')->name('documents.show');
+    Route::get('/export/{what}', [ExportController::class, 'export'])->name('export');
 });

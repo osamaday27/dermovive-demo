@@ -2,43 +2,92 @@
 
 namespace App\Models;
 
-use App\Enums\ExpiryStatus;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
     use SoftDeletes;
 
-    /** SQL fragment: total stock of a product (kept in one place). */
-    public const STOCK_SQL = '(select COALESCE(sum(available_qty),0) from product_batches where product_batches.product_id = products.id)';
-
     protected $guarded = ['id'];
-    protected $casts = ['purchase_price' => 'decimal:2', 'selling_price' => 'decimal:2', 'vat_rate' => 'decimal:2', 'min_stock' => 'decimal:3'];
 
-    public function category(): BelongsTo { return $this->belongsTo(Category::class); }
-    public function batches(): HasMany { return $this->hasMany(ProductBatch::class); }
-    public function movements(): HasMany { return $this->hasMany(StockMovement::class); }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'vat_rate' => 'decimal:2',
+    ];
 
-    public function scopeActive(Builder $q): Builder { return $q->where('status', 'active'); }
-
-    public function getLocalizedNameAttribute(): string
+    public function brand()
     {
-        return $this->{'name_'.app()->getLocale()} ?: $this->name_en;
+        return $this->belongsTo(Brand::class);
     }
 
-    /** Worst expiry status among batches that still hold stock (needs `batches` loaded or loads them). */
-    public function worstExpiry(): ?ExpiryStatus
+    public function category()
     {
-        $worst = null;
-        foreach ($this->batches as $b) {
-            if ((float) $b->available_qty <= 0) { continue; }
-            $s = $b->expiryStatus();
-            if (! $worst || $s->severity() > $worst->severity()) { $worst = $s; }
+        return $this->belongsTo(ProductCategory::class, 'product_category_id');
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    public function batches()
+    {
+        return $this->hasMany(ProductBatch::class);
+    }
+
+    public function movements()
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    /** Adds `stock` = sum of on-hand quantities of all batches. */
+    public function scopeWithStock($query)
+    {
+        return $query->addSelect(['stock' => ProductBatch::query()
+            ->selectRaw('COALESCE(SUM(qty_on_hand), 0)')
+            ->whereColumn('product_id', 'products.id')]);
+    }
+
+    /** Adds `sellable_stock` = on-hand quantity of non-expired batches. */
+    public function scopeWithSellableStock($query)
+    {
+        return $query->addSelect(['sellable_stock' => ProductBatch::query()
+            ->selectRaw('COALESCE(SUM(qty_on_hand), 0)')
+            ->whereColumn('product_id', 'products.id')
+            ->where(fn ($q) => $q->whereNull('expiry_date')->orWhere('expiry_date', '>=', now()->toDateString()))]);
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        $value = $this->{'name_'.app()->getLocale()} ?? null;
+
+        return $value ?: $this->name;
+    }
+
+    public function effectiveVatRate(): string
+    {
+        if (! setting('vat_enabled', '1')) {
+            return '0';
         }
-        return $worst;
+
+        return (string) ($this->vat_rate ?? setting('vat_rate', '18'));
+    }
+
+    public function priceFor(?Customer $customer): string
+    {
+        $tier = $customer?->price_tier ?? 'selling';
+        $price = match ($tier) {
+            'wholesale' => $this->wholesale_price,
+            'retail' => $this->retail_price,
+            default => $this->selling_price,
+        };
+
+        return (string) ((float) $price > 0 ? $price : $this->selling_price);
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? asset('storage/'.$this->image_path) : null;
     }
 }

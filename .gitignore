@@ -23,3 +23,8 @@ Homestead.yaml
 Thumbs.db
 
 dermovive/
+
+vendor/
+node_modules/
+.env
+dermovive/

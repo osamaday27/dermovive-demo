@@ -3,35 +3,61 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class Setting extends Model
 {
-    public $timestamps = false;
     protected $guarded = ['id'];
 
-    public static function get(string $name, ?string $default = null): ?string
+    private static ?array $loaded = null;
+
+    public static function allCached(): array
     {
-        return static::where('name', $name)->value('value') ?? $default;
+        if (self::$loaded !== null) {
+            return self::$loaded;
+        }
+
+        try {
+            $cached = Cache::get('app_settings');
+            if (is_array($cached) && $cached !== []) {
+                return self::$loaded = $cached;
+            }
+            // Never cache an empty result (e.g. before migrations ran).
+            if (! Schema::hasTable('settings')) {
+                return self::$loaded = [];
+            }
+            self::$loaded = self::query()->pluck('value', 'key')->all();
+            if (self::$loaded !== []) {
+                // Finite TTL: if a change is saved while Redis is down (failover to file),
+                // the stale copy left in Redis expires on its own instead of living forever.
+                Cache::put('app_settings', self::$loaded, now()->addHour());
+            }
+        } catch (\Throwable) {
+            self::$loaded = [];
+        }
+
+        return self::$loaded;
     }
 
-    public static function put(string $name, ?string $value): void
+    public static function get(string $key, mixed $default = null): mixed
     {
-        static::updateOrCreate(['name' => $name], ['value' => $value]);
+        $all = self::allCached();
+
+        return array_key_exists($key, $all) && $all[$key] !== null ? $all[$key] : $default;
     }
 
-    /** @return string[] e.g. ['14','15'] */
-    public static function vatRates(): array
+    public static function put(array $values): void
     {
-        return array_values(array_filter(array_map('trim', explode(',', static::get('vat_rates', '14,15')))));
+        foreach ($values as $key => $value) {
+            self::query()->updateOrCreate(['key' => $key], ['value' => is_bool($value) ? ($value ? '1' : '0') : $value]);
+        }
+        self::flush();
     }
 
-    public static function company(): array
+    public static function flush(): void
     {
-        return [
-            'name' => static::get('company_name', 'Dermovive Pharma'),
-            'address' => static::get('company_address', ''),
-            'phone' => static::get('company_phone', ''),
-            'tax_id' => static::get('company_tax_id', ''),
-        ];
+        Cache::forget('app_settings');
+        self::$loaded = null;
     }
 }
