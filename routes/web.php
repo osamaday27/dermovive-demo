@@ -5,6 +5,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PublicInvoiceController;
 use App\Livewire;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', Livewire\Auth\Login::class)->middleware('guest')->name('login');
@@ -65,4 +66,18 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/documents/{type}/{id}', [DocumentController::class, 'show'])->whereNumber('id')->name('documents.show');
     Route::get('/export/{what}', [ExportController::class, 'export'])->name('export');
+});
+
+// رابط مؤقت لتشغيل TestDataSeeder على Wasmer (يُحذف بعد الاستخدام)
+Route::get('/run-test-seeder-secret', function () {
+    try {
+        Artisan::call('db:seed', [
+            '--class' => 'TestDataSeeder',
+            '--force' => true,
+        ]);
+
+        return 'تم تشغيل السّيدر بنجاح:<br><pre>' . Artisan::output() . '</pre>';
+    } catch (\Throwable $e) {
+        return 'حدث خطأ:<br><pre>' . $e->getMessage() . '</pre>';
+    }
 });
