@@ -5,7 +5,6 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PublicInvoiceController;
 use App\Livewire;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', Livewire\Auth\Login::class)->middleware('guest')->name('login');
@@ -66,37 +65,4 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/documents/{type}/{id}', [DocumentController::class, 'show'])->whereNumber('id')->name('documents.show');
     Route::get('/export/{what}', [ExportController::class, 'export'])->name('export');
-});
-
-// رابط مؤقت لإعادة بناء الجداول وتشغيل البيانات التجريبية على Wasmer (يُحذف بعد الاستخدام)
-Route::get('/run-test-seeder-secret', function () {
-    try {
-        Artisan::call('optimize:clear');
-
-        Artisan::call('migrate:fresh', [
-            '--seed' => true,
-            '--force' => true,
-        ]);
-        $output = "1. Migrate & Base Seed:\n" . Artisan::output();
-
-        if (class_exists(\Database\Seeders\DemoDataSeeder::class)) {
-            Artisan::call('db:seed', [
-                '--class' => 'DemoDataSeeder',
-                '--force' => true,
-            ]);
-            $output .= "\n2. DemoDataSeeder:\n" . Artisan::output();
-        }
-
-        if (class_exists(\Database\Seeders\TestDataSeeder::class)) {
-            Artisan::call('db:seed', [
-                '--class' => 'TestDataSeeder',
-                '--force' => true,
-            ]);
-            $output .= "\n3. TestDataSeeder:\n" . Artisan::output();
-        }
-
-        return 'تم التنفيذ بنجاح:<br><pre>' . $output . '</pre>';
-    } catch (\Throwable $e) {
-        return 'حدث خطأ:<br><pre>' . $e->getMessage() . '</pre>';
-    }
 });
